@@ -1,0 +1,73 @@
+[
+  {
+    "id": 1,
+    "name": "The Defender",
+    "price": 16,
+    "currency": "€",
+    "category": "Bücher",
+    "image": "https://images.thalia.media/00/-/3a359953537942a490c6c0924c9df635/the-defender-taschenbuch-ana-huang.jpeg",
+    "url": "https://www.thalia.de/shop/home/artikeldetails/A1077212833"
+  },
+  {
+    "id": 2,
+    "name": "King of Gluttony",
+    "price": 16,
+    "currency": "€",
+    "category": "Bücher",
+    "image": "https://images.thalia.media/00/-/541352b9ab9f4b708ad021f047b5a7a1/king-of-gluttony-taschenbuch-ana-huang.jpeg",
+    "url": "https://www.thalia.de/shop/home/artikeldetails/A1078892726"
+  },
+  {
+    "id": 3,
+    "name": "Pain - Du sollst leiden",
+    "price": 12,
+    "currency": "€",
+    "category": "Bücher",
+    "image": "https://images.thalia.media/00/-/01752e77dd4d44f380898fe06d5771d1/pain-du-sollst-leiden-taschenbuch-s-t-abby.jpeg",
+    "url": "https://www.thalia.de/shop/home/artikeldetails/A1078555705"
+  },
+  {
+    "id": 4,
+    "name": "Rage - Du sollst brennen",
+    "price": 12,
+    "currency": "€",
+    "category": "Bücher",
+    "image": "https://images.thalia.media/00/-/9ba172178661489abe811d3c3d1e2e0a/rage-du-sollst-brennen-taschenbuch-s-t-abby.jpeg",
+    "url": "https://www.thalia.de/shop/home/artikeldetails/A1078555706"
+  },
+  {
+    "id": 5,
+    "name": "Perfect Cover",
+    "price": 13.5,
+    "currency": "€",
+    "category": "Bücher",
+    "image": "https://images.thalia.media/00/-/9f84a115a1c44fdfb325e84f78dfa09e/perfect-cover-taschenbuch-jennifer-lynn-barnes-englisch.jpeg",
+    "url": "https://www.thalia.de/shop/home/artikeldetails/A1076321260"
+  },
+  {
+    "id": 6,
+    "name": "Killer Spirit",
+    "price": 13,
+    "currency": "€",
+    "category": "Bücher",
+    "image": "https://images.thalia.media/00/-/6189c1b48d48419685e8dd870bd210a6/killer-spirit-taschenbuch-jennifer-lynn-barnes-englisch.jpeg",
+    "url": "https://www.thalia.de/shop/home/artikeldetails/A1076324223"
+  },
+  {
+    "id": 7,
+    "name": "Dangerous impulses",
+    "price": 12.95,
+    "currency": "€",
+    "category": "Bücher",
+    "image": "https://images.thalia.media/00/-/d0d0a9605cce4e239c02503d40312028/a-naturals-novel-dangerous-impulses-book-5-taschenbuch-jennifer-lynn-barnes-englisch.jpeg",
+    "url": "https://www.thalia.de/shop/home/artikeldetails/A1078706080"
+  },
+  {
+    "id": 8,
+    "name": "Hair & Body Mist Ritual of mehr",
+    "price": 22.9,
+    "currency": "€",
+    "image": "https://rituals.scene7.com/is/image/rituals/1116318-bodymist-50ml-1:4-by-3?fmt=webp-alpha&hei=1140&resMode=sharp2&wid=1520",
+    "url": "https://www.rituals.com/de-de/the-ritual-of-mehr-hair-body-mist-50ml-1121758.html"
+  }
+]
