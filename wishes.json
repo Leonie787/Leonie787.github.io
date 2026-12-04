@@ -1,0 +1,83 @@
+[
+  {
+    "id": 1,
+    "name": "Cloud-Kopfhörer",
+    "subtitle": "Kabellose Over-Ears in Eisblau.",
+    "price": 139,
+    "currency": "€",
+    "category": "Technik",
+    "image": "assets/cloud-headphones.jpg",
+    "url": "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=over+ear+kopfh%C3%B6rer+hellblau"
+  },
+  {
+    "id": 2,
+    "name": "Rosé Court",
+    "subtitle": "Retro-Sneaker in Creme und Rosé.",
+    "price": 89.95,
+    "currency": "€",
+    "category": "Kleidung",
+    "image": "assets/court-sneaker.jpg",
+    "url": "https://www.etsy.com/de/search?q=sneaker+creme+rosa"
+  },
+  {
+    "id": 3,
+    "name": "Sofortbildkamera",
+    "subtitle": "Kompakte Kamera in Pastellrosa.",
+    "price": 79.99,
+    "currency": "€",
+    "category": "Technik",
+    "image": "assets/instant-kamera.jpg",
+    "url": "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=instax+mini+12+rosa"
+  },
+  {
+    "id": 4,
+    "name": "Bouclé-Sessel",
+    "subtitle": "Weicher Loungesessel in Elfenbein.",
+    "price": 329,
+    "currency": "€",
+    "category": "Wohnen",
+    "image": "assets/boucle-sessel.jpg",
+    "url": "https://www.etsy.com/de/search?q=boucle+lounge+sessel+creme"
+  },
+  {
+    "id": 5,
+    "name": "Pilzleuchte",
+    "subtitle": "Glänzende Tischleuchte in Buttergelb.",
+    "price": 69,
+    "currency": "€",
+    "category": "Wohnen",
+    "image": "assets/pilzleuchte.jpg",
+    "url": "https://www.etsy.com/de/search?q=gelbe+pilz+tischlampe"
+  },
+  {
+    "id": 6,
+    "name": "Lilac Mist",
+    "subtitle": "Floraler Duft im Flakon aus Milchglas.",
+    "price": 58,
+    "currency": "€",
+    "category": "Beauty",
+    "image": "assets/lilac-mist.jpg",
+    "url": "https://www.etsy.com/de/search?q=florales+parfum+flieder"
+  },
+  {
+    "id": 7,
+    "name": "Moon Bag",
+    "subtitle": "Kleine Schultertasche in Salbeigrün.",
+    "price": 45,
+    "currency": "€",
+    "category": "Accessoires",
+    "image": "assets/moon-bag.jpg",
+    "url": "https://www.etsy.com/de/search?q=moon+bag+salbeigr%C3%BCn"
+  },
+  {
+    "id": 8,
+    "name": "Lilac Watch",
+    "subtitle": "Smartwatch mit fliederfarbenem Band.",
+    "price": 179,
+    "currency": "€",
+    "category": "Technik",
+    "image": "assets/lilac-watch.jpg",
+    "url": "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=smartwatch+lila+silikonarmband"
+  }
+]
+

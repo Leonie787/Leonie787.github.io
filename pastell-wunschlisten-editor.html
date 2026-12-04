@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7edf5">
+  <title>Wunschlisten-Editor</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #211d30;
+      --muted: #665b70;
+      --accent: #3d56bf;
+      --blue: #4963d5;
+      --border: #eee5ef;
+      --radius: 23px;
+      font-family: "DM Sans", system-ui, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { min-height: 100vh; margin: 0; background: linear-gradient(150deg,#f6e9f2,#faf3f8 38rem,#f7f5fa); color: var(--ink); }
+    button, input { font: inherit; }
+    button:not(:disabled) { cursor: pointer; }
+    button:disabled { opacity: 0.56; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon {
+      display: block;
+      width: 19px;
+      height: 19px;
+      flex: 0 0 auto;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .page { width: min(100% - clamp(24px, 8vw, 112px), 1120px); margin: auto; padding: clamp(18px, 4vw, 48px) 0 72px; }
+    .page-header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 18px;
+      padding: clamp(18px, 3vw, 34px);
+      border: 1px solid #fff;
+      border-radius: 30px;
+      background: radial-gradient(ellipse at 98% 108%, #d0dcff, transparent 57%),
+        linear-gradient(117deg, #fffafb, #fceafa 70%, #ebeeff);
+      box-shadow: 0 12px 27px #603b6210;
+    }
+
+    .page-mark {
+      display: grid;
+      width: 41px;
+      height: 41px;
+      margin-bottom: 14px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--blue);
+      color: #fff;
+      box-shadow: 0 5px 13px #5470e344;
+    }
+
+    .page-mark .icon { width: 23px; height: 23px; }
+    h1, h2 { margin: 0; font-weight: 790; letter-spacing: -0.055em; }
+    h1 { font-size: clamp(2rem, 4.25vw, 4.38rem); line-height: 1.03; overflow-wrap: anywhere; }
+    h1 span { color: #cc3470; }
+    h2 { font-size: 1.55rem; line-height: 1.15; }
+
+    .file-area { display: grid; min-width: min(100%, 18rem); max-width: 44%; gap: 11px; justify-items: end; }
+    .file-meta { display: grid; min-width: 0; max-width: 100%; gap: 3px; text-align: right; overflow-wrap: anywhere; }
+    .file-meta p { margin: 0; }
+    .file-name { color: var(--ink); font-size: 0.875rem; font-weight: 760; }
+    .file-state { color: var(--muted); font-size: 0.8125rem; }
+    .file-state[data-dirty="true"] { color: #a12960; font-weight: 720; }
+    .file-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .file-button, .new-button, .primary {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border: 1px solid #dce1fa;
+      border-radius: 13px;
+      background: #fff;
+      color: var(--accent);
+      font-size: 0.875rem;
+      font-weight: 740;
+      text-align: center;
+    }
+
+    .file-button:hover:not(:disabled), .new-button:hover:not(:disabled) { background: #edf0fd; }
+    .save-button, .primary { border-color: transparent; background: var(--blue); color: #fff; }
+    .save-button:hover:not(:disabled), .primary:hover:not(:disabled) { background: #384ebc; }
+    .file-button .icon, .new-button .icon { width: 16px; height: 16px; }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; gap: 16px; }
+    .collection, .editor {
+      min-width: 0;
+      padding: clamp(17px, 2.6vw, 31px);
+      border: 1px solid #fff;
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 5px 16px #5832520d, 0 11px 29px #58325208;
+    }
+
+    .collection { display: grid; gap: 12px; }
+    .collection-header, .collection-heading { display: flex; align-items: center; gap: 9px; }
+    .collection-header { justify-content: space-between; flex-wrap: wrap; }
+    .count {
+      display: grid;
+      min-width: 26px;
+      min-height: 25px;
+      padding: 3px 7px;
+      place-items: center;
+      border-radius: 999px;
+      background: #f7eef8;
+      color: #68426c;
+      font-size: 0.8125rem;
+      font-weight: 740;
+    }
+
+    .wish-list { display: grid; max-height: 30rem; gap: 4px; margin: 0; padding: 3px; overflow: auto; list-style: none; scrollbar-color: #d5c9e7 transparent; }
+    .wish-row {
+      display: grid;
+      width: 100%;
+      min-height: 54px;
+      grid-template-columns: minmax(0,1fr) fit-content(38%);
+      align-items: center;
+      gap: 9px;
+      padding: 6px 10px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .wish-row:hover { background: #fbf5fa; }
+    .wish-row[aria-pressed="true"] { border-color: #d7dffb; background: #edf1ff; }
+    .row-copy { display: grid; gap: 2px; min-width: 0; }
+    .row-name { font-size: 0.94rem; font-weight: 750; overflow-wrap: anywhere; }
+    .row-category { color: var(--muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+    .row-price { color: #a9285c; font-size: 0.875rem; font-weight: 780; text-align: right; overflow-wrap: anywhere; }
+    .empty-list { margin: 0; padding: 9px 1px; color: var(--muted); line-height: 1.5; }
+
+    .editor { scroll-margin-top: 14px; }
+    .editor-header { margin-bottom: 19px; }
+    .editor-header p { margin: 6px 0 0; color: var(--muted); font-size: 0.875rem; }
+    .editor-fields { display: grid; min-width: 0; gap: 14px; margin: 0; padding: 0; border: 0; }
+    .editor-fields:disabled { opacity: 0.65; }
+    .field { display: grid; min-width: 0; gap: 6px; }
+    .field label { font-size: 0.875rem; font-weight: 730; }
+
+    .field input {
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      padding: 8px 11px;
+      border: 1px solid #ece5f0;
+      border-radius: 12px;
+      background: #faf7fb;
+      color: var(--ink);
+    }
+
+    .field input::placeholder { color: #756881; }
+    .field input:focus { border-color: #8292e5; background: #fff; }
+    .field input[aria-invalid="true"] { border-color: #c43d67; }
+    .details { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,.75fr); gap: 10px; }
+    .field-help { color: var(--muted); font-size: 0.8125rem; }
+    .editor-actions { display: flex; flex-wrap: wrap-reverse; align-items: center; justify-content: space-between; gap: 9px; margin-top: 4px; }
+    .primary { min-height: 46px; margin-left: auto; padding-inline: 15px; }
+    .delete-button {
+      min-height: 44px;
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      color: #a9285c;
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .feedback {
+      position: fixed;
+      z-index: 3;
+      right: 14px;
+      bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px));
+      left: 14px;
+      width: fit-content;
+      max-width: min(calc(100vw - 28px), 35rem);
+      margin: 0 auto;
+      padding: 9px 13px;
+      border: 1px solid #dae1ff;
+      border-radius: 13px;
+      background: #f1f4ff;
+      color: #30469e;
+      box-shadow: 0 7px 21px #42366d2a;
+      font-size: 0.875rem;
+      line-height: 1.4;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .feedback:empty { display: none; }
+    .feedback[data-error="true"] { border-color: #f0cedb; background: #fff2f6; color: #8e244b; }
+
+    @media (max-width: 800px) {
+      .page-header { align-items: start; flex-direction: column; }
+      .file-area { min-width: 0; max-width: 100%; justify-items: start; }
+      .file-meta { text-align: left; }
+      .workspace { grid-template-columns: minmax(0,1fr); }
+      .wish-list { max-height: 14rem; }
+    }
+
+    @media (max-width: 480px) {
+      .details { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); }
+      .details .category-field { grid-column: 1 / -1; }
+      .primary { width: 100%; }
+      .page-header { gap: 15px; }
+      .workspace { gap: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="heart-icon" viewBox="0 0 24 24">
+      <path d="M20.5 9c0 4.6-8.5 9.3-8.5 9.3S3.5 13.6 3.5 9a4.3 4.3 0 0 1 8.5-1 4.3 4.3 0 0 1 8.5 1Z"/>
+    </symbol>
+    <symbol id="folder-icon" viewBox="0 0 24 24">
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+    </symbol>
+    <symbol id="save-icon" viewBox="0 0 24 24">
+      <path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 3v6h10V3M7 21v-7h10v7"/>
+    </symbol>
+    <symbol id="plus-icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="check-icon" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+
+  <main class="page">
+    <header class="page-header">
+      <div>
+        <div class="page-mark">
+          <svg class="icon" aria-hidden="true"><use href="#heart-icon"></use></svg>
+        </div>
+        <h1>Wunschlisten-<wbr>Editor<span aria-hidden="true">.</span></h1>
+      </div>
+      <div class="file-area">
+        <div class="file-meta">
+          <p id="file-name" class="file-name">wishes.json</p>
+          <p id="file-state" class="file-state">Neue Liste</p>
+        </div>
+        <nav class="file-actions" aria-label="Dateiaktionen">
+          <button id="open-json" class="file-button" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#folder-icon"></use></svg>
+            JSON öffnen
+          </button>
+          <button id="save-json" class="file-button save-button" type="button" disabled>
+            <svg class="icon" aria-hidden="true"><use href="#save-icon"></use></svg>
+            JSON speichern
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="collection" aria-labelledby="list-heading">
+        <div class="collection-header">
+          <div class="collection-heading">
+            <h2 id="list-heading">Wünsche</h2>
+            <span id="wish-count" class="count" aria-label="0 Wünsche">0</span>
+          </div>
+          <button type="button" class="new-button" id="new-wish">
+            <svg class="icon" aria-hidden="true"><use href="#plus-icon"></use></svg>
+            Neu
+          </button>
+        </div>
+        <p id="empty-list" class="empty-list">Öffne eine JSON-Datei oder lege deinen ersten Wunsch an.</p>
+        <ul id="wish-list" class="wish-list" hidden></ul>
+      </section>
+
+      <section class="editor" id="editor" aria-labelledby="editor-heading">
+        <header class="editor-header">
+          <h2 id="editor-heading">Neuer Wunsch</h2>
+          <p>Nur der Produktname ist ein Pflichtfeld.</p>
+        </header>
+
+        <form id="wish-form">
+          <fieldset id="editor-fields" class="editor-fields">
+            <div class="field">
+              <label for="name">Produktname</label>
+              <input id="name" name="name" placeholder="z. B. EBURET" required>
+            </div>
+            <div class="field">
+              <label for="subtitle">Kurzbeschreibung</label>
+              <input id="subtitle" name="subtitle" placeholder="z. B. Hocker mit Bogenform">
+            </div>
+            <div class="details">
+              <div class="field category-field">
+                <label for="category">Kategorie</label>
+                <input id="category" name="category" list="categories" placeholder="z. B. Möbel">
+                <datalist id="categories"></datalist>
+              </div>
+              <div class="field">
+                <label for="price">Preis</label>
+                <input id="price" name="price" inputmode="decimal" placeholder="119,95">
+              </div>
+              <div class="field">
+                <label for="currency">Währung</label>
+                <input id="currency" name="currency" list="currencies" value="€">
+                <datalist id="currencies"><option value="€"><option value="CHF"><option value="USD"><option value="£"></datalist>
+              </div>
+            </div>
+            <div class="field">
+              <label for="image">Bild-URL oder Dateipfad</label>
+              <input id="image" name="image" placeholder="assets/produkt.jpg" spellcheck="false" autocomplete="off" aria-describedby="image-help">
+              <small id="image-help" class="field-help">Dateipfade beginnen im Ordner deiner Website.</small>
+            </div>
+            <div class="field">
+              <label for="url">Shop-Link</label>
+              <input id="url" name="url" type="url" placeholder="https://shop.de/produkt" spellcheck="false">
+            </div>
+            <div class="editor-actions">
+              <button id="delete-wish" class="delete-button" type="button" hidden>Wunsch löschen</button>
+              <button id="apply-wish" class="primary" type="submit">
+                <svg class="icon" aria-hidden="true"><use href="#check-icon"></use></svg>
+                <span>Wunsch hinzufügen</span>
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+    </div>
+    <noscript><p>Aktiviere JavaScript, um den Editor zu verwenden.</p></noscript>
+  </main>
+
+  <p id="feedback" class="feedback" role="status" aria-atomic="true"></p>
+  <input id="file-input" type="file" accept=".json,application/json" hidden>
+
+  <template id="row-template">
+    <li>
+      <button class="wish-row" type="button" aria-pressed="false">
+        <span class="row-copy">
+          <span class="row-name"></span>
+          <span class="row-category"></span>
+        </span>
+        <span class="row-price"></span>
+      </button>
+    </li>
+  </template>
+  <script>
+    "use strict";
+
+    const form = document.querySelector("#wish-form");
+    const fieldset = document.querySelector("#editor-fields");
+    const editor = document.querySelector("#editor");
+    const editorHeading = document.querySelector("#editor-heading");
+    const list = document.querySelector("#wish-list");
+    const emptyList = document.querySelector("#empty-list");
+    const count = document.querySelector("#wish-count");
+    const rowTemplate = document.querySelector("#row-template");
+    const categories = document.querySelector("#categories");
+    const newButton = document.querySelector("#new-wish");
+    const applyLabel = document.querySelector("#apply-wish span");
+    const deleteButton = document.querySelector("#delete-wish");
+    const openButton = document.querySelector("#open-json");
+    const saveButton = document.querySelector("#save-json");
+    const fileInput = document.querySelector("#file-input");
+    const fileName = document.querySelector("#file-name");
+    const fileState = document.querySelector("#file-state");
+    const feedback = document.querySelector("#feedback");
+
+    const keys = ["name", "subtitle", "price", "currency", "category", "image", "url"];
+    const fields = Object.fromEntries(keys.map(key => [key, form.elements.namedItem(key)]));
+    const fileTypes = [{ description: "JSON-Dateien", accept: { "application/json": [".json"] } }];
+    const numberFormat = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 });
+    const collator = new Intl.Collator("de", { sensitivity: "base" });
+
+    let wishes = [];
+    let activeIndex = null;
+    let handle = null;
+    let originalText = null;
+    let currentName = "";
+    let currentMode = "Neue Liste";
+    let listChanged = false;
+    let busy = false;
+    let initialValues = {};
+
+    function notify(message = "", error = false) {
+      feedback.textContent = message;
+      feedback.dataset.error = String(error);
+    }
+
+    function hasDraft() {
+      return keys.some(key => fields[key].value !== initialValues[key]);
+    }
+
+    function hasChanges() {
+      return listChanged || hasDraft();
+    }
+
+    function warnBeforeLeaving(event) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+
+    function updateState() {
+      const unsaved = hasChanges();
+      fileName.textContent = currentName || "wishes.json";
+      fileState.textContent = unsaved ? "Ungespeicherte Änderungen" : currentMode;
+      fileState.dataset.dirty = String(unsaved);
+      openButton.disabled = busy;
+      newButton.disabled = busy;
+      saveButton.disabled = busy || (!currentName && !unsaved);
+      fieldset.disabled = busy;
+      list.inert = busy;
+
+      if (unsaved) window.addEventListener("beforeunload", warnBeforeLeaving);
+      else window.removeEventListener("beforeunload", warnBeforeLeaving);
+    }
+
+    function renderWishes() {
+      const items = document.createDocumentFragment();
+      const suggestions = new Set();
+
+      for (const [index, wish] of wishes.entries()) {
+        const item = rowTemplate.content.firstElementChild.cloneNode(true);
+        const row = item.querySelector("button");
+        const itemCategory = item.querySelector(".row-category");
+        const itemPrice = item.querySelector(".row-price");
+        const category = typeof wish.category === "string" ? wish.category.trim() : "";
+
+        row.dataset.index = String(index);
+        row.setAttribute("aria-pressed", String(index === activeIndex));
+        item.querySelector(".row-name").textContent = wish.name;
+        itemCategory.textContent = category;
+        itemCategory.hidden = !category;
+        if (category) suggestions.add(category);
+
+        if (Number.isFinite(wish.price)) {
+          const amount = numberFormat.format(wish.price);
+          const currency = typeof wish.currency === "string" ? wish.currency.trim() : "";
+          itemPrice.textContent = currency ? amount + " " + currency : amount;
+        }
+        items.append(item);
+      }
+
+      list.replaceChildren(items);
+      list.hidden = wishes.length === 0;
+      emptyList.hidden = wishes.length > 0;
+      emptyList.textContent = currentName
+        ? "Die Liste ist leer. Lege einen neuen Wunsch an."
+        : "Öffne eine JSON-Datei oder lege deinen ersten Wunsch an.";
+      count.textContent = String(wishes.length);
+      count.setAttribute("aria-label", wishes.length + (wishes.length === 1 ? " Wunsch" : " Wünsche"));
+      categories.replaceChildren(...[...suggestions].sort(collator.compare).map(category => {
+        const option = document.createElement("option");
+        option.value = category;
+        return option;
+      }));
+    }
+
+    function selectWish(index, focus = false) {
+      activeIndex = index;
+      const wish = index === null ? { currency: "€" } : wishes[index];
+      for (const key of keys) {
+        const value = wish[key];
+        fields[key].value = typeof value === "string" || typeof value === "number" ? String(value) : "";
+        fields[key].setCustomValidity("");
+        fields[key].removeAttribute("aria-invalid");
+        initialValues[key] = fields[key].value;
+      }
+
+      editorHeading.textContent = index === null ? "Neuer Wunsch" : "Wunsch bearbeiten";
+      applyLabel.textContent = index === null ? "Wunsch hinzufügen" : "Änderungen übernehmen";
+      deleteButton.hidden = index === null;
+      renderWishes();
+      updateState();
+
+      if (focus) {
+        editor.scrollIntoView({ block: "nearest" });
+        fields.name.focus({ preventScroll: true });
+      }
+    }
+
+    function nextId() {
+      const usedIds = new Set(wishes.map(wish => String(wish.id)));
+      let id = 1;
+      while (usedIds.has(String(id))) id += 1;
+      return id;
+    }
+
+    function isWebUrl(value) {
+      try {
+        return ["https:", "http:"].includes(new URL(value).protocol);
+      } catch {
+        return false;
+      }
+    }
+
+    function isImagePath(value) {
+      return !/^(?:[a-z][a-z0-9+.-]*:|\/\/|[?#])|\\/i.test(value);
+    }
+
+    function applyDraft(focus = false) {
+      const values = Object.fromEntries(keys.map(key => [key, fields[key].value.trim()]));
+      const price = values.price ? Number(values.price.replace(",", ".")) : null;
+      const isNew = activeIndex === null;
+      const errors = {
+        name: values.name ? "" : "Gib einen Produktnamen ein.",
+        price: !values.price || (/^\d+(?:[.,]\d+)?$/.test(values.price) && Number.isFinite(price))
+          ? "" : "Gib einen Betrag ab 0 ohne Tausendertrennzeichen ein, zum Beispiel 119,95.",
+        url: !values.url || isWebUrl(values.url) ? "" : "Gib einen vollständigen Link mit https:// oder http:// ein.",
+        image: !values.image || isWebUrl(values.image) || isImagePath(values.image)
+          ? "" : "Verwende eine Webadresse oder einen Pfad wie assets/produkt.jpg."
+      };
+
+      for (const [key, message] of Object.entries(errors)) {
+        const changed = fields[key].value !== initialValues[key];
+        const error = isNew || changed || key === "name" ? message : "";
+        fields[key].setCustomValidity(error);
+        if (error) fields[key].setAttribute("aria-invalid", "true");
+        else fields[key].removeAttribute("aria-invalid");
+      }
+      if (!form.reportValidity()) {
+        notify("Prüfe die markierten Formularfelder.", true);
+        return false;
+      }
+
+      if (!isNew && !hasDraft()) {
+        notify("Für diesen Wunsch gibt es keine Änderungen.");
+        return true;
+      }
+
+      const item = isNew ? { id: nextId() } : { ...wishes[activeIndex] };
+      for (const key of keys) {
+        if (!isNew && fields[key].value === initialValues[key]) continue;
+        if (values[key]) item[key] = key === "price" ? price : values[key];
+        else delete item[key];
+      }
+
+      if (isNew) wishes.push(item);
+      else wishes[activeIndex] = item;
+      listChanged = true;
+      selectWish(activeIndex, focus && isNew);
+      if (isNew) list.scrollTop = list.scrollHeight;
+      notify(isNew ? "Wunsch hinzugefügt. Speichere die JSON-Datei, um ihn zu übernehmen."
+        : "Wunsch aktualisiert. Speichere die JSON-Datei, um die Änderung zu übernehmen.");
+      return true;
+    }
+
+    function checkDraftBeforeSwitching() {
+      return !hasDraft() || window.confirm("Die Eingaben im Formular verwerfen?");
+    }
+
+    function setBusy(value) {
+      busy = value;
+      updateState();
+    }
+
+    async function importFile(file, fileHandle = null) {
+      const text = await file.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error("Die Datei enthält ungültiges JSON.");
+      }
+
+      if (!Array.isArray(data)) throw new Error("Die JSON-Datei muss eine Liste aus Wünschen enthalten.");
+      const invalidIndex = data.findIndex(item => (
+        !item || typeof item !== "object" || Array.isArray(item) ||
+        typeof item.name !== "string" || !item.name.trim()
+      ));
+      if (invalidIndex !== -1) throw new Error("Eintrag " + (invalidIndex + 1) + " braucht einen Produktnamen.");
+
+      wishes = data;
+      handle = fileHandle;
+      originalText = text;
+      currentName = file.name;
+      currentMode = fileHandle ? "Datei geöffnet" : "Datei importiert";
+      listChanged = false;
+      selectWish(null);
+      notify(currentName + " geladen.");
+    }
+
+    async function openJson() {
+      if (busy || (hasChanges() && !window.confirm("Ungespeicherte Änderungen verwerfen und eine andere Datei öffnen?"))) return;
+
+      if (typeof window.showOpenFilePicker !== "function") {
+        fileInput.click();
+        return;
+      }
+
+      setBusy(true);
+      try {
+        let selected;
+        try {
+          [selected] = await window.showOpenFilePicker({ types: fileTypes, multiple: false });
+        } catch (error) {
+          if (error.name !== "AbortError") fileInput.click();
+          return;
+        }
+        await importFile(await selected.getFile(), selected);
+      } catch (error) {
+        notify(error.message || "Die Datei konnte nicht geöffnet werden.", true);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function exportFile(text, name, message, error = false) {
+      const blob = new Blob([text], { type: "application/json" });
+      const address = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = address;
+      link.download = name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(address), 10000);
+
+      handle = null;
+      originalText = null;
+      currentName = name;
+      currentMode = "Datei exportiert";
+      listChanged = false;
+      notify(message, error);
+    }
+
+    async function writeJson(target, text) {
+      const writable = await target.createWritable();
+      try {
+        await writable.write(text);
+        await writable.close();
+      } catch (error) {
+        await writable.abort().catch(() => {});
+        throw error;
+      }
+    }
+
+    async function saveJson() {
+      if (busy || (hasDraft() && !applyDraft())) return;
+
+      const text = JSON.stringify(wishes, null, 2) + "\n";
+      const outputName = currentName || "wishes.json";
+      let target = handle;
+
+      setBusy(true);
+      try {
+        if (target) {
+          if (typeof target.requestPermission === "function") {
+            const permission = await target.requestPermission({ mode: "readwrite" });
+            if (permission !== "granted") {
+              exportFile(text, outputName, "Der Browser erlaubt keinen Schreibzugriff. Die JSON-Datei wurde heruntergeladen.");
+              return;
+            }
+          }
+
+          const existing = await target.getFile();
+          if (await existing.text() !== originalText) {
+            exportFile(text, "wishes-entwurf.json",
+              "Die Originaldatei wurde inzwischen geändert. Deine Version wurde als wishes-entwurf.json heruntergeladen.", true);
+            return;
+          }
+        } else if (typeof window.showSaveFilePicker === "function") {
+          target = await window.showSaveFilePicker({ suggestedName: outputName, types: fileTypes });
+        }
+
+        if (!target) {
+          exportFile(text, outputName, outputName + " wurde heruntergeladen.");
+          return;
+        }
+
+        await writeJson(target, text);
+        handle = target;
+        originalText = text;
+        currentName = target.name;
+        currentMode = "Datei gespeichert";
+        listChanged = false;
+        notify(currentName + " gespeichert.");
+      } catch (error) {
+        if (error.name === "AbortError") {
+          notify("Speichern abgebrochen.");
+        } else {
+          exportFile(text, outputName, "Direktes Speichern war nicht möglich. Die JSON-Datei wurde heruntergeladen.");
+        }
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    form.noValidate = true;
+    form.addEventListener("input", event => {
+      event.target.setCustomValidity("");
+      event.target.removeAttribute("aria-invalid");
+      notify();
+      updateState();
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!busy) applyDraft(true);
+    });
+
+    newButton.addEventListener("click", () => {
+      if (busy || !checkDraftBeforeSwitching()) return;
+      notify();
+      selectWish(null, true);
+    });
+
+    list.addEventListener("click", event => {
+      const row = event.target.closest(".wish-row");
+      if (!row || busy) return;
+      const index = Number(row.dataset.index);
+      if (index !== activeIndex && checkDraftBeforeSwitching()) {
+        notify();
+        selectWish(index, true);
+      }
+    });
+
+    deleteButton.addEventListener("click", () => {
+      if (activeIndex === null || busy || !window.confirm("Diesen Wunsch aus der Liste entfernen?")) return;
+      wishes.splice(activeIndex, 1);
+      listChanged = true;
+      selectWish(null);
+      notify("Wunsch entfernt. Speichere die JSON-Datei, um die Änderung zu übernehmen.");
+    });
+
+    openButton.addEventListener("click", openJson);
+    saveButton.addEventListener("click", saveJson);
+    fileInput.addEventListener("change", async () => {
+      const [file] = fileInput.files;
+      fileInput.value = "";
+      if (!file) return;
+
+      setBusy(true);
+      try {
+        await importFile(file);
+      } catch (error) {
+        notify(error.message || "Die Datei konnte nicht geöffnet werden.", true);
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    selectWish(null);
+  </script>
+</body>
+</html>
